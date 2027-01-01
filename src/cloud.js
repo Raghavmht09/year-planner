@@ -1,5 +1,5 @@
 // Sign-in (Clerk), saving, photos and sharing (Supabase). The planner itself talks to this through window.claude.use(...).
-import { Clerk } from '@clerk/clerk-js/no-rhc';
+import { Clerk } from '@clerk/clerk-js'; // the full build: /no-rhc leaves out Clerk's bot protection, and new people are then refused
 import { createClient } from '@supabase/supabase-js';
 
 const env = import.meta.env, KEY = env.VITE_CLERK_PUBLISHABLE_KEY, URL_ = env.VITE_SUPABASE_URL, ANON = env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -28,7 +28,9 @@ async function boot() {
   if (new URLSearchParams(location.search).has('sso')) {
     if (!clerk.isSignedIn) {
       page('One moment', 'Opening your planner…');
-      try { await clerk.handleRedirectCallback({ signInUrl: back, signUpUrl: back, continueSignUpUrl: back, signInForceRedirectUrl: back, signUpForceRedirectUrl: back }, async () => { }); } catch (e) { console.error(e); problem = e.errors?.[0]?.longMessage || ''; }
+      let extra = ''; // a check only Clerk's own page can show, such as proving you're human
+      try { await clerk.handleRedirectCallback({ signInUrl: back, signUpUrl: back, continueSignUpUrl: back, signInForceRedirectUrl: back, signUpForceRedirectUrl: back }, async to => { if (to !== back) extra = to; }); } catch (e) { console.error(e); problem = e.errors?.[0]?.longMessage || ''; }
+      if (extra && !clerk.isSignedIn) { const u = new URL(extra, back); u.searchParams.set('redirect_url', back); return location.assign(clerk.buildUrlWithAuth(u.href)); }
     }
     if (clerk.isSignedIn) return location.replace(back);
     problem ||= clerk.client?.signUp?.verifications?.externalAccount?.error?.longMessage || clerk.client?.signIn?.firstFactorVerification?.error?.longMessage || 'That sign-in didn’t finish. Please try again.';
