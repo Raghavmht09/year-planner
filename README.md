@@ -2,6 +2,8 @@
 
 A private planner and vision board for two people. Each person has their own planner and chooses which goals the other can see.
 
+Live at https://my-2027-year.vercel.app
+
 - **Pages:** Vite, hosted on Vercel
 - **Sign-in:** Clerk, with Google
 - **Data, photos and access rules:** Supabase
@@ -10,16 +12,16 @@ A private planner and vision board for two people. Each person has their own pla
 ## Set up (about 20 minutes)
 
 ### 1. Supabase
-1. Create a new project for the planner. Pick a region near you, such as Mumbai.
-2. Open **SQL Editor**, paste all of `supabase/schema.sql` and press **Run**.
+1. Create a new project for the planner. Pick a specific region near you, such as Mumbai, because it can't be changed later. This project runs in Seoul. Leave the **Data API** on.
+2. Open **SQL Editor**, paste all of `supabase/schema.sql` and press **Run**. Supabase warns about destructive operations because the script replaces its own access rules. That is expected.
 
 ### 2. Clerk
-1. Create a new application and turn on **Google** as the only sign-in option.
-2. Open Clerk's **Connect with Supabase** page (https://dashboard.clerk.com/setup/supabase), choose this application and activate it. Copy the **Clerk domain** it shows.
+1. Create a new application. Turn **Email** off and leave **Google** on as the only sign-in option.
+2. Open Clerk's **Connect with Supabase** page (https://dashboard.clerk.com/setup/supabase), choose this application and **Development**, then **Activate Supabase integration**. This adds `role: authenticated` to session tokens. Copy the **Clerk domain** it shows.
 3. In Supabase, open **Authentication > Sign In / Providers > Third-Party Auth**, add **Clerk** and paste the domain.
 
 ### 3. GitHub
-Create an empty **private** repository, then run this in the project folder:
+Create an empty repository, then run this in the project folder. This one is public. It holds no keys or entries, and the database rules are safe to read. If yours is private, Vercel Hobby deploys only commits whose email belongs to the GitHub account linked to your Vercel account.
 
 ```
 git init -b main
@@ -31,28 +33,34 @@ git push -u origin main
 
 ### 4. Vercel
 1. Import the repository. Vercel recognises Vite by itself.
-2. Add these three environment variables, then deploy:
+2. Under **Environment Variables**, paste the contents of your `.env` into the first **Key** box, set each one to **Production**, then create the project and deploy:
 
 | Name | Where to find it |
 | --- | --- |
 | `VITE_CLERK_PUBLISHABLE_KEY` | Clerk > API keys, starts with `pk_` |
-| `VITE_SUPABASE_URL` | Supabase > Project Settings > Data API |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase > Project Settings > API Keys, starts with `sb_publishable_` |
+| `VITE_SUPABASE_URL` | Supabase > the project's home page, or Integrations > Data API |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase > Settings > API Keys, starts with `sb_publishable_` |
 
 Never add a key that starts with `sk_` or `sb_secret_`.
 
+3. To change the address, open the project's **Domains** page and edit it. Share only the production address, because the address of a single deployment asks for a Vercel login. Every push to `main` deploys.
+
 ### 5. Move your entries
 1. In the old planner, open **Shelf > Wardrobe** and choose **Download a backup of everything**.
-2. In the new one, sign in and choose **Bring in a backup**.
+2. In the new one, sign in and choose **Bring in a backup**. If you've already started a planner, open your initial at the top right and use the up arrow beside **Backup**. Entries with the same ID are replaced, so save a copy first with the down arrow.
 3. Add your photos again. Backups don't include them.
 
 ### 6. Invite your partner
-1. Open your initial at the top right and choose **Create an invite link**.
+1. Open your initial at the top right and choose the share icon beside **Invite your partner**.
 2. Once they've joined, open a goal and choose **Share with …**. Nothing is shared until you do this.
-3. In Clerk, set the access mode to **Invite-only** so nobody else can sign up.
+3. In Clerk, open **Configure > Access mode** and choose **Invite-only** so nobody else can sign up. Until then, anyone with the address can start their own empty planner.
 
 ## Good to know
 - Clerk's development mode is meant for testing. To move to production later you need your own domain.
+- The app needs the full `@clerk/clerk-js` build. The `/no-rhc` build leaves out Clerk's bot protection, and every new sign-up is then refused. Refusals appear in Clerk under **Logs**.
+- Clerk signs people out after 7 days on the free plan.
+- After you stop sharing a goal, the other person's open page may show it until they return to the page or reload it, and a photo link already loaded can work for up to 12 hours.
+- Supabase pauses a free project after a week without use. Resume it from the dashboard.
 - Supabase's free plan has no automatic backups, so the planner reminds you once a month to save one.
 - Keep backup files out of the repository. `.gitignore` already skips them.
 
