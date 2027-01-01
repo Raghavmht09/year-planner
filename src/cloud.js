@@ -1,0 +1,92 @@
+// Sign-in (Clerk), saving, photos and sharing (Supabase). The planner itself talks to this through window.claude.use(...).
+import { Clerk } from '@clerk/clerk-js/no-rhc';
+import { createClient } from '@supabase/supabase-js';
+
+const env = import.meta.env, KEY = env.VITE_CLERK_PUBLISHABLE_KEY, URL_ = env.VITE_SUPABASE_URL, ANON = env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const view = document.getElementById('view'), SH = 'shared_';
+const page = (h, p, b = '') => { view.innerHTML = `<section class="gate"><div class="gatebox"><h1></h1><p class="say"></p>${b}</div></section>`; view.querySelector('h1').textContent = h; view.querySelector('.say').textContent = p; };
+
+async function boot() {
+  const missing = [['VITE_CLERK_PUBLISHABLE_KEY', KEY], ['VITE_SUPABASE_URL', URL_], ['VITE_SUPABASE_PUBLISHABLE_KEY', ANON]].filter(x => !x[1]).map(x => x[0]);
+  if (missing.length) return page('Almost there', `Add ${missing.join(', ')} to the project settings, then deploy again.`);
+  if (/^sk_/.test(KEY) || /^sb_secret_/.test(ANON)) return page('Wrong key', 'A secret key was added where a publishable key belongs. Replace it, and roll the secret key, because it has been exposed.');
+  const join = new URLSearchParams(location.search).get('join'); if (join) sessionStorage.setItem('join', join);
+  const clerk = new Clerk(KEY); await clerk.load();
+  if (!clerk.isSignedIn) {
+    document.body.classList.add('out');
+    page(join ? 'You’ve been invited' : 'Your year, one good day at a time', join ? 'Sign in to open the shared planner.' : 'Sign in to open your planner.', '<button class="b p" id="signin">Continue with Google</button>');
+    const back = location.origin + location.pathname + (join ? '?join=' + encodeURIComponent(join) : '');
+    document.getElementById('signin').onclick = () => clerk.redirectToSignIn({ signInForceRedirectUrl: back, signUpForceRedirectUrl: back });
+    return;
+  }
+  const uid = clerk.user.id, name = clerk.user.firstName || 'there';
+  const sb = createClient(URL_, ANON, { accessToken: async () => (await clerk.session?.getToken()) ?? null });
+  const must = ({ data, error }) => { if (error) throw Object.assign(new Error(error.message), { code: error.code || 'unavailable' }); return data; };
+  clerk.addListener(({ user }) => { if (!user || user.id !== uid) location.replace('/'); });
+
+  // ---------- documents: yours by id, a partner's shared ones as shared_<id> ----------
+  let meta = {}, partner = null, edits = 0, pull = null, again = false, tell = null, fail = null, first = true;
+  const rows = async () => { const out = []; for (let i = 0; ; i += 1000) { const r = must(await sb.from('docs').select('owner,id,data,shared').order('owner').order('id').range(i, i + 999)); out.push(...r); if (r.length < 1000) return out; } };
+  async function refresh() {
+    if (pull) { again = true; return pull; }
+    pull = (async () => {
+      const at = edits;
+      try {
+        const [R, P] = await Promise.all([rows(), sb.from('pairs').select('partner,partner_name').maybeSingle().then(must)]);
+        if (at !== edits) { again = true; return; } // something was saved meanwhile: read once more
+        partner = P ? { id: P.partner, name: P.partner_name } : null; meta = {};
+        const docs = R.map(r => { const id = r.owner === uid ? r.id : SH + r.id; meta[id] = { shared: r.shared, owner: r.owner, id: r.id }; return { id, data: () => r.data }; });
+        first = false; tell?.({ docs, metadata: { fromCache: false } });
+      } catch (e) { if (first) { console.error(e); fail?.(e); } }
+    })();
+    await pull; pull = null; if (again) { again = false; return refresh(); }
+  }
+  const key = path => path.replace(/^planner\//, '');
+  const db = {
+    doc: path => {
+      const k = key(path), mine = !k.startsWith(SH);
+      return {
+        set: async data => { edits++; try { if (mine) must(await sb.from('docs').upsert({ owner: uid, id: k, data }, { onConflict: 'owner,id' })); else { const r = must(await sb.from('docs').update({ data }).eq('owner', meta[k]?.owner || partner?.id || '').eq('id', k.slice(SH.length)).select('id')); if (!r.length) throw new Error('This is no longer shared with you.'); } } finally { edits++; } },
+        delete: async () => { if (!mine) return; edits++; try { must(await sb.from('docs').delete().eq('owner', uid).eq('id', k)); } finally { edits++; } }
+      };
+    },
+    collection: () => ({ limit: () => ({ onSnapshot: (ok, no) => {
+      tell = ok; fail = no; refresh(); let t; const soon = () => { clearTimeout(t); t = setTimeout(refresh, 600); };
+      sb.channel('docs').on('postgres_changes', { event: '*', schema: 'public', table: 'docs' }, soon).subscribe();
+      addEventListener('focus', soon); addEventListener('online', soon); document.addEventListener('visibilitychange', () => document.hidden || soon());
+      return () => { tell = null; };
+    } }) })
+  };
+
+  // ---------- photos: private files, opened with short-lived links ----------
+  const urls = new Map(), wait = new Set(); let timer;
+  const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+  window.photoUrl = id => {
+    const u = urls.get(id); if (u && u.until > Date.now()) return u.url;
+    if (!wait.has(id) && !(u && u.bad > Date.now())) { wait.add(id); clearTimeout(timer); timer = setTimeout(async () => { const ids = [...wait]; wait.clear(); const { data } = await sb.storage.from('photos').createSignedUrls(ids, 43200); ids.forEach((x, i) => { const s = data?.[i]?.signedUrl; urls.set(x, s ? { url: s, until: Date.now() + 39600e3 } : { bad: Date.now() + 60e3 }); }); window.redraw?.(); }, 30); }
+    return BLANK;
+  };
+  const assets = { upload: async blob => { const id = `${uid}/${crypto.randomUUID()}.jpg`; must(await sb.storage.from('photos').upload(id, blob, { contentType: blob.type })); return { id }; } };
+  const downloads = { save: async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } };
+
+  // ---------- microphone: the browser's own speech recognition, where it exists ----------
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const dictation = Rec ? (() => {
+    let r = null, part = () => { }, fin = () => { }, st = () => { };
+    return { onPartial: f => part = f, onFinal: f => fin = f, onState: f => st = f, stop: async () => r?.stop(),
+      start: () => new Promise((ok, no) => { r = new Rec(); r.lang = 'en-IN'; r.interimResults = true; r.continuous = true; r.onstart = () => { st({ state: 'listening' }); ok(); };
+        r.onresult = e => { let live = ''; for (let i = e.resultIndex; i < e.results.length; i++) e.results[i].isFinal ? fin({ text: ' ' + e.results[i][0].transcript.trim() }) : live += e.results[i][0].transcript; if (live) part({ text: ' ' + live.trim() }); };
+        r.onerror = e => no({ code: /not-allowed|service-not/.test(e.error) ? 'not_granted' : 'upstream_error' }); r.onend = () => st({ state: 'idle', reason: 'stopped' }); r.start(); }) };
+  })() : null;
+
+  window.cloud = {
+    name, email: clerk.user.primaryEmailAddress?.emailAddress || '', partner: () => partner, isShared: id => !!meta[id]?.shared, join: () => sessionStorage.getItem('join'),
+    share: async (id, on) => { must(await sb.from('docs').update({ shared: on }).eq('owner', uid).eq('id', id)); await refresh(); },
+    invite: async () => `${location.origin}/?join=${must(await sb.rpc('make_invite', { my_name: name }))}`,
+    accept: async () => { const c = sessionStorage.getItem('join'); cloud.skipJoin(); const n = must(await sb.rpc('accept_invite', { invite: c, my_name: name })); await refresh(); return n; },
+    skipJoin: () => { sessionStorage.removeItem('join'); history.replaceState(null, '', location.pathname + location.hash); },
+    unlink: async () => { must(await sb.rpc('unlink_partner')); await refresh(); }, signOut: () => clerk.signOut({ redirectUrl: '/' })
+  };
+  window.cloudReady({ db, assets, downloads, dictation });
+}
+boot().catch(e => { console.error(e); page('That didn’t open', 'Check your connection and reload. If it keeps happening, check the keys in the project settings.', '<button class="b p" onclick="location.reload()">Reload</button>'); });

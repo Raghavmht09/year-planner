@@ -1,0 +1,20 @@
+{
+  "name": "my-year-planner",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:db": "node tests/rules.mjs"
+  },
+  "dependencies": {
+    "@clerk/clerk-js": "^6.50.6",
+    "@supabase/supabase-js": "^2.121.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "vite": "^8.4.6"
+  }
+}
