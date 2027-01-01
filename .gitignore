@@ -7,3 +7,5 @@ dist
 .DS_Store
 # Backups hold private entries
 my-2027-*.json
+*-starter.json
+*-load.sql

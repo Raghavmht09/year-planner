@@ -55,6 +55,13 @@ Never add a key that starts with `sk_` or `sb_secret_`.
 2. Once they've joined, open a goal and choose **Share with …**. Nothing is shared until you do this.
 3. In Clerk, open **Configure > Access mode** and choose **Invite-only** so nobody else can sign up. Until then, anyone with the address can start their own empty planner.
 
+## Two looks
+Each person picks their own look, **Mountain** or **Sea**, on the first screen or under their initial at the top right. It is saved with their planner, so it follows them to every device.
+
+- The sea look lives in `public/moontide.js`, `public/moontide.css`, `public/sea.js` and `public/sea/`.
+- The screens are shared. Words that differ use `tx('mountain words', 'sea words')`.
+- No database change is needed for it.
+
 ## Good to know
 - Clerk's development mode is meant for testing. To move to production later you need your own domain.
 - The app needs the full `@clerk/clerk-js` build. The `/no-rhc` build leaves out Clerk's bot protection, and every new sign-up is then refused. Refusals appear in Clerk under **Logs**.

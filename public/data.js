@@ -14,6 +14,11 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN');
 const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
 
+// ---------- two looks share every screen: the mountain and the sea ----------
+let skin0 = ''; try { skin0 = localStorage.getItem('skin') || ''; } catch { }
+const sea = () => (S.profile ? S.profile.theme : skin0) === 'sea';
+const tx = (mountain, shore) => sea() ? shore : mountain;
+
 // ---------- storage: one document per item, saved one write at a time ----------
 const S = {};
 let db = null, assets = null, dl = null, ready = false, failed = false;
@@ -82,7 +87,7 @@ function dayScore(d) {
 }
 const cycleOf = d => { const n = days(C0, d); return n < 0 ? 0 : Math.min(5, 1 + Math.floor(n / 84)); };
 const cycleLine = d => { const c = cycleOf(d); if (!c) return 'Warm-up days before your first 12 weeks'; if (c > 4) return 'December, time to enjoy what you built'; return `Cycle ${c}, week ${Math.floor((days(C0, d) % 84) / 7) + 1} of 12`; };
-const gval = g => g.auto === 'reviews' ? all('review').length : g.auto === 'books' ? all('book').filter(b => b.st === 'finished').length : g.ms ? g.ms.filter(x => x.done).length : num(g.value);
+const gval = g => g.auto === 'reviews' ? all('review').length : g.auto === 'seva' ? all('seva').length : g.auto === 'books' ? all('book').filter(b => b.st === 'finished').length : g.ms ? g.ms.filter(x => x.done).length : num(g.value);
 const gtar = g => g.ms ? Math.max(1, g.ms.length) : Math.max(.01, num(g.target) || 1);
 const gp = g => Math.min(100, Math.round(gval(g) / gtar(g) * 100));
 const gunit = g => g.ms ? 'milestones' : g.unit;
