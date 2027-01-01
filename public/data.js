@@ -77,13 +77,13 @@ function weekScore(m) {
   c.forEach(h => { const t = Math.min(h.target, w.length); want += t; got += Math.min(t, w.filter(d => ticked(d, h.id)).length); });
   return { got, want, p: want ? Math.round(got / want * 100) : 0, any: w.some(d => c.some(h => ticked(d, h.id))) };
 }
-// A day is a climb. Three good things reach the top; on a low day, one does. Rest days are never a failure.
+// A day is a climb (or a tide), and only the main habits, three at most, move it. On a low day any one of them fills it.
+// Tasks, people and the other habits still count as showing up, and all is how many good things the day held. Rest days are never a failure.
 const energy = d => S['d_' + d]?.energy || (S['d_' + d]?.busy ? 1 : 2);
 function dayScore(d) {
-  const D = S['d_' + d]; if (!D) return { done: 0, total: 3, p: 0 };
-  const T = D.tasks || [], done = (D.focus && D.fdone ? 1 : 0) + T.filter(t => t.done).length + core().filter(h => D.h?.[h.id]).length + Object.keys(D.p || {}).length;
-  const plan = (D.focus ? 1 : 0) + T.length + core().filter(h => h.target === 7).length, total = energy(d) === 1 ? 1 : Math.max(3, plan);
-  return { done: Math.min(done, total), total, p: Math.min(100, Math.round(done / total * 100)) };
+  const D = S['d_' + d] || {}, C = core(), total = energy(d) === 1 ? 1 : Math.max(1, C.length), done = Math.min(total, C.filter(h => D.h?.[h.id]).length);
+  const all = (D.focus && D.fdone ? 1 : 0) + (D.tasks || []).filter(t => t.done).length + Object.keys(D.h || {}).length + Object.keys(D.p || {}).length;
+  return { done, total, p: Math.round(done / total * 100), all };
 }
 const cycleOf = d => { const n = days(C0, d); return n < 0 ? 0 : Math.min(5, 1 + Math.floor(n / 84)); };
 const cycleLine = d => { const c = cycleOf(d); if (!c) return 'Warm-up days before your first 12 weeks'; if (c > 4) return 'December, time to enjoy what you built'; return `Cycle ${c}, week ${Math.floor((days(C0, d) % 84) / 7) + 1} of 12`; };

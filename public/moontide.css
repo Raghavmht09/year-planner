@@ -47,3 +47,15 @@
 .ripl{position:fixed;z-index:99;pointer-events:none}.ripl i{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;box-shadow:0 0 0 1.5px #ffffffd9,0 0 0 2.5px #6d9fa355,inset 0 0 10px #ffffff66;opacity:0;animation:rpl 1.7s cubic-bezier(.15,.6,.3,1)}.ripl i:nth-child(2){animation-delay:.18s}.ripl i:nth-child(3){animation-delay:.38s}@keyframes rpl{from{transform:scale(.1);opacity:.9}to{transform:scale(1);opacity:0}}
 .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px}[data-skin=sea] .wk.pane{padding:12px clamp(8px,1.6vw,18px)}[data-skin=sea] .reel button{box-shadow:0 26px 44px -30px #6b3c4a}[data-skin=sea] .sea section{background:var(--card)}[data-skin=sea] .now .ln{background:var(--card);border-radius:12px;border:0;padding-inline:18px}[data-skin=sea] .empty{background:var(--card)}[data-skin=sea] header{background:color-mix(in srgb,var(--bg1) 72%,transparent)}
 @media(max-width:760px){[data-skin=sea] header{background:var(--bg1)}}
+
+/* The signed-out page as a beach */
+body.out:has(.front) :is(#air,#foot){display:none}
+[data-skin=sea] .front h1{font-size:clamp(40px,5.2vw,74px);line-height:1.06}[data-skin=sea] .front .tx p{font-size:20px}[data-skin=sea] .panel h2{font-size:34px}
+/* The sea ends where the panel starts, so the evening moon is never behind it */
+.front.beach{background:url(/sea/shore.webp) 100% 20%/cover}.tidef{position:absolute;inset:0 clamp(340px,28vw,440px) 0 0}.front.beach .tx{color:#40303a;position:relative;z-index:1}.front.beach.night .tx{color:#fff}
+.front.beach::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(90% 75% at 8% 8%,#fffaf6d9,#fffaf600 72%)}.front.beach.night::before{background:radial-gradient(90% 75% at 8% 8%,#1a1b33b3,#1a1b3300 72%)}
+.palmf{position:absolute;right:20%;top:-60px;width:min(820px,80vw);aspect-ratio:10/9;background:url(/sea/palm.webp) 100% 0/contain no-repeat;opacity:.34;transform-origin:100% 0;animation:sway 11s ease-in-out infinite alternate;pointer-events:none}.night .palmf{filter:brightness(.2);opacity:.5}
+.wash img{position:absolute;width:clamp(64px,7.500vw,118px);filter:drop-shadow(5px 8px 7px #6b3c4a66);animation:wash 2.6s cubic-bezier(.2,.7,.2,1) both}.wash img:nth-child(1){left:9%;bottom:9%;--r:-14deg;animation-delay:4.2s}.wash img:nth-child(2){left:25%;bottom:16%;--r:20deg;animation-delay:10s}.wash img:nth-child(3){left:41%;bottom:7%;--r:8deg;animation-delay:10.6s}.night .wash img{filter:brightness(.62) drop-shadow(5px 8px 7px #1a1b33)}
+@keyframes wash{from{opacity:0;transform:translateY(-70px) rotate(calc(var(--r) - 50deg))}to{opacity:1;transform:rotate(var(--r))}}
+@media(max-width:700px),(max-width:1100px) and (orientation:portrait){.tidef{right:0;bottom:24%}.palmf{right:-60px}.wash img{width:clamp(50px,10vw,96px)}.wash img:nth-child(1){left:42%;bottom:43%}.wash img:nth-child(2){left:62%;bottom:44%}.wash img:nth-child(3){left:82%;bottom:42%}}
+@media(max-height:480px) and (orientation:landscape){.wash img{width:52px}}

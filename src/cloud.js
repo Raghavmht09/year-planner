@@ -7,13 +7,13 @@ const view = document.getElementById('view'), SH = 'shared_';
 const page = (h, p, b = '') => { view.innerHTML = `<section class="gate"><div class="gatebox"><h1></h1><p class="say"></p>${b}</div></section>`; view.querySelector('h1').textContent = h; view.querySelector('.say').textContent = p; };
 
 const GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-3.100-.4-4.500H24v8.500h11.800a10.100 10.100 0 0 1-4.400 6.600v5.500h7.100c4.200-3.800 6.600-9.500 6.600-16.100z"/><path fill="#34A853" d="M24 46c5.900 0 10.900-2 14.600-5.400l-7.100-5.500a13.300 13.300 0 0 1-19.800-7H4.300v5.700A22 22 0 0 0 24 46z"/><path fill="#FBBC05" d="M11.700 28.100a13.200 13.200 0 0 1 0-8.300v-5.700H4.300a22 22 0 0 0 0 19.800z"/><path fill="#EA4335" d="M24 10.800c3.200 0 6.100 1.100 8.400 3.300l6.300-6.300A22 22 0 0 0 4.300 14.100l7.400 5.700A13.100 13.100 0 0 1 24 10.800z"/></svg>';
-// The signed-out page: the living mountain from Today (land.js) with the sign-in panel over it. walk1 is the mountain's own walk, before moontide.js adds the sea
+// The signed-out page: the mountain or the beach (front, in moontide.js) with the sign-in panel over it
 function landing(join, problem, go) {
-  document.body.classList.add('out'); const kind = lightNow();
-  view.innerHTML = `<section class="land front ${kind}">${land(kind, { total: 3 })}<div class="tx"><b class="logo">My 2027</b><h1>${join ? 'You’ve been invited' : 'Your year, one good day at a time'}</h1><p>${join ? 'Two planners, side by side. You each choose what to share.' : 'Goals, habits and small steps, all in one calm place.'}</p></div>
+  document.body.classList.add('out'); const F0 = front();
+  view.innerHTML = `<section class="land front ${F0.cls}">${F0.art}<div class="tx"><b class="logo">My 2027</b><h1>${join ? 'You’ve been invited' : 'Your year, one good day at a time'}</h1><p>${join ? 'Two planners, side by side. You each choose what to share.' : 'Goals, habits and small steps, all in one calm place.'}</p></div>
     <div class="panel"><div class="st"><h2>${join ? 'Join the planner' : 'Welcome'}</h2><p class="soft">${join ? 'Sign in to open the shared planner.' : 'Sign in to open your planner.'}</p><p id="problem" role="alert"></p><button class="b google" id="signin">${GOOGLE}<span>Continue with Google</span></button><p class="small soft">New here? This sets up your planner too. It stays private unless you share a goal.</p></div></div></section>`;
-  const say = t => { document.getElementById('problem').textContent = t; }, b = document.getElementById('signin'); say(problem); walk1(.66, 0);
-  matchMedia('(max-width:699px)').onchange = () => landing(join, problem, go); // the picture has its own crop for narrow screens
+  const say = t => { document.getElementById('problem').textContent = t; }, b = document.getElementById('signin'); say(problem); F0.go();
+  matchMedia('(max-width:699px)').onchange = () => sea() || landing(join, problem, go); // the mountain has its own crop for narrow screens
   b.onclick = async () => { b.disabled = true; say(''); try { await go(); } catch (e) { console.error(e); b.disabled = false; say('Google didn’t open. Check your connection and try again.'); } };
 }
 

@@ -28,8 +28,8 @@ function dress() { const l = look(); if (document.documentElement.dataset.look !
 // ---------- Today ----------
 function line(sc, en) {
   if (sc.p >= 100) return en === 1 ? 'You showed up on a hard day. That counts the most.' : 'You made it to the top. Enjoy the view.';
-  if (en === 1) return 'Low days belong to the climb too. One small thing is a whole win.';
-  if (!sc.done) return en === 3 ? 'Good energy. Spend it on what matters most.' : 'Your camp is set. Three good things reach the top.';
+  if (en === 1) return 'Low days belong to the climb too. One small habit is a whole win.';
+  if (!sc.done) return en === 3 ? 'Good energy. Spend it on what matters most.' : `Your camp is set. ${['Choose a main habit to start climbing.', 'Your main habit reaches the top.', 'Your two habits reach the top.'][core().length] || 'Your three habits reach the top.'}`;
   return sc.p < 60 ? 'You’re moving. Keep an easy pace.' : 'The top is close now.';
 }
 const ideas = () => goals().filter(g => g.big || (g.q || []).includes(curQ(day)) || !(g.q || []).length).map(g => [g, nextStep(g)]).filter(x => x[1] && !base('d_' + day).tasks.some(t => t.t === x[1].t));

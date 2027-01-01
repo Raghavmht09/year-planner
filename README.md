@@ -61,6 +61,8 @@ Each person picks their own look, **Mountain** or **Sea**, on the first screen o
 - The sea look lives in `public/moontide.js`, `public/moontide.css`, `public/sea.js` and `public/sea/`.
 - The screens are shared. Words that differ use `tx('mountain words', 'sea words')`.
 - No database change is needed for it.
+- The sign-in page shows the look last used on that device, and Mountain on a new one.
+- Only the main habits, three at most, move the climb or the tide. On a low day, any one of them fills it.
 
 ## Good to know
 - Clerk's development mode is meant for testing. To move to production later you need your own domain.
@@ -77,4 +79,5 @@ npm install
 cp .env.example .env     # fill in the three values
 npm run dev
 npm run test:db          # checks who can see and change what
+npm run test:day         # checks that only the main habits fill a day
 ```

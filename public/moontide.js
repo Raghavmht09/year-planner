@@ -26,7 +26,7 @@ const setSeaLook = v => { chose = v + '|' + stretch(); try { localStorage.setIte
 const seaNight = () => seaLook() === 'night';
 function seaSay(sc, en, N) {
   if (sc.p >= 100) return en === 1 ? 'You came, even on a heavy day. That is the whole tide.' : N ? 'Your day is full. The moon is yours.' : 'Your day is full. This wave is for you.';
-  if (en === 1) return 'Nothing to prove today. One small thing is a full day.';
+  if (en === 1) return 'Nothing to prove today. One small habit is a full day.';
   return [darkOut() ? 'A quiet evening by the sea. Begin whenever you’re ready.' : 'The shore is quiet. Begin whenever you’re ready.', 'One done. There is plenty of time.', 'Two done. The sea is coming closer.'][sc.done] || 'The sea is coming closer.';
 }
 const V0 = V.today;
@@ -92,6 +92,17 @@ function air() {
   if (airView && airView !== view) { const v = $('view'); v.classList.remove('arrive'); void v.offsetWidth; v.classList.add('arrive'); } airView = view;
 }
 function ripple(x, y) { if (calm()) return; const b = document.createElement('div'); b.className = 'ripl'; b.style.cssText = `left:${x}px;top:${y}px`; b.innerHTML = '<i></i><i></i><i></i>'; (document.querySelector('dialog[open]') || document.body).append(b); setTimeout(() => b.remove(), 2200); }
+
+// ---------- the signed-out page, in the look this device last used ----------
+function front() {
+  if (!sea()) { const k = lightNow(); return { cls: k, art: land(k, { total: 3 }), go: () => walk1(.66, 0) }; }
+  const k = seaLook(), top = k === 'night' ? .9 : .66;
+  return { cls: 'beach' + (k === 'night' ? ' night' : ''), art: `<div class="tidef"></div><i class="palmf"></i><div class="wash" aria-hidden="true">${['scallop', 'star', 'spire'].map(n => shellImg(n)).join('')}</div>`, go: () => {
+    const h = document.querySelector('.tidef'), s = Shore.make(h, { time: k }); if (calm()) return s.set(top, false);
+    // Two waves come in, as the climber passes two lanterns, then a small one now and then
+    const wave = n => { if (!h.isConnected) return; if (n > 2) s.set(top - .015, false); s.set(n > 1 ? top : top / 2); setTimeout(wave, n > 1 ? 13000 : 6500, n + 1); }; setTimeout(wave, 700, 1);
+  } };
+}
 
 // ---------- the parts of the planner that differ ----------
 const AREAS_M = [...AREAS], MOOD_M = MOOD.map(m => [...m]), MOOD_S = [['Heavy', '#8d87a8'], ['Low', '#b5b6cf'], ['Okay', '#c5dedb'], ['Good', '#f6cfc8'], ['Bright', '#e8949c']];
