@@ -8,7 +8,7 @@ function welcome() {
   document.body.classList.add('out'); if ($('dlg').open) $('dlg').close(); dress();
   $('view').innerHTML = `<section class="gate"><div class="gatebox"><h1>Welcome, ${E(cloud.name)}</h1><p class="say">${waking ? 'Setting things up…' : 'Choose a look, then start fresh or bring in a backup.'}</p>${waking ? '' : `${skinPick()}<button class="b p" data-a="fresh">Start my planner</button><label class="b">Bring in a backup<input type="file" accept="application/json,.json" id="restore"></label>`}</div></section>`;
 }
-const ok1 = (id, o) => /^[\w~-]{1,120}$/.test(id) && !isTheirs(id) && o && typeof o === 'object' && !Array.isArray(o) && /^(day|month|week|wheel|goal|habits|profile|people|inbox|seen|wins|rem|money|seva|review|learn|book|wear|look)$/.test(o.kind);
+const ok1 = (id, o) => /^[\w~-]{1,120}$/.test(id) && !isTheirs(id) && o && typeof o === 'object' && !Array.isArray(o) && /^(day|month|week|wheel|goal|habits|profile|people|inbox|seen|wins|rem|money|seva|hobby|review|learn|book|wear|look)$/.test(o.kind);
 async function restore(file) {
   let d; try { d = JSON.parse(await file.text()); } catch { return toast('That file isn’t a planner backup.'); }
   const L = Object.entries(d || {}).filter(([id, o]) => ok1(id, o)); if (!L.length) return toast('That file isn’t a planner backup.');
@@ -27,7 +27,7 @@ Object.assign(D, {
     return `<div class="acts who"><i>${E(ini(cloud.name))}</i><span><h2>${E(cloud.name)}</h2><span class="small soft">${E(cloud.email)}</span></span>${ib('out', 'Sign out', 'data-a="signout"')}${ib('x', 'Close', 'data-a="close" autofocus')}</div>
     <section class="st s"><b>My look</b>${skinPick()}</section>
     <section class="st s"><b>Sound</b><div class="seg snds" role="group" aria-label="Choose a sound">${Sound.chips()}</div></section>
-    <section>${p ? line(`Linked with ${E(p.name)}`, `${n ? `You share ${n} ${n === 1 ? 'goal' : 'goals'}.` : 'Nothing is shared yet. Open a goal and choose Share.'} Days, mood, habits, wins and trading are never shared.`, sure ? '' : ib('unlink', `Unlink ${E(p.name)}`, 'data-a="unlink"')) + (sure ? '<button class="b" data-a="unlink">Tap again to stop sharing everything</button>' : '')
+    <section>${p ? line(`Linked with ${E(p.name)}`, `${n ? `You share ${n} ${n === 1 ? 'goal' : 'goals'}.` : 'Nothing is shared yet. Open a goal and choose Share.'} Days, mood, habits, wins and ${ours() ? 'trading' : 'hobbies'} are never shared.`, sure ? '' : ib('unlink', `Unlink ${E(p.name)}`, 'data-a="unlink"')) + (sure ? '<button class="b" data-a="unlink">Tap again to stop sharing everything</button>' : '')
       : link ? `<div class="acts"><label>Send this link, it works once within 7 days<input id="ilink" readonly value="${E(link)}"></label>${ib('copy', 'Copy link', 'data-a="copylink"')}</div>`
       : line('Invite your partner', 'They get their own planner and see only the goals you choose.', ib('share', 'Create an invite link', 'data-a="invite"'))}
     ${line('Backup', `${prof().backup ? 'Last saved ' + fmt(prof().backup, { day: 'numeric', month: 'long' }) : 'Not saved yet'}. Photos aren’t included.`, `${ib('down', 'Save a backup', 'data-a="backup"')}<label class="i" title="Restore a backup">${ic('up')}<input type="file" accept="application/json,.json" id="restore" aria-label="Restore a backup"></label>`)}</section>`; },

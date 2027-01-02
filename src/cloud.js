@@ -102,6 +102,7 @@ async function boot() {
   })() : null;
 
   window.cloud = {
+    ours: /(liSetB|D02TBJ)$/.test(uid), // two accounts keep their own Trading and Seva pages. shortcut: these ids change if Clerk moves to a production instance
     name, email: clerk.user.primaryEmailAddress?.emailAddress || '', partner: () => partner, isShared: id => !!meta[id]?.shared, join: () => sessionStorage.getItem('join'),
     share: async (id, on) => { must(await sb.from('docs').update({ shared: on }).eq('owner', uid).eq('id', id)); await refresh(); },
     invite: async () => `${location.origin}/?join=${must(await sb.rpc('make_invite', { my_name: name }))}`,

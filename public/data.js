@@ -18,6 +18,7 @@ const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; }
 let skin0 = ''; try { skin0 = localStorage.getItem('skin') || ''; } catch { }
 const sea = () => (S.profile ? S.profile.theme : skin0) === 'sea';
 const tx = (mountain, shore) => sea() ? shore : mountain;
+const ours = () => !!window.cloud?.ours; // everyone else sees Hobby and Helping others in place of Trading and Seva
 
 // ---------- storage: one document per item, saved one write at a time ----------
 const S = {};

@@ -72,11 +72,19 @@ const seaLetter = () => `<section class="st s letter pane"><h2>A letter to mysel
 const shelfOf = (G, t, img) => `<section class="st pane"><div class="row sp"><h2>${t}</h2><a class="b q" href="#seasons">See them by season</a></div><div class="shelf">${G.map(g => `<button data-a="dlg" data-k="goal" data-g="${g.id}"><span class="pl">${img(g)}${gp(g) >= 100 ? bead('got') : ''}</span><b>${E(g.short || g.title)}</b>${bar(gp(g))}</button>`).join('')}</div></section>`;
 const ways = G => sea() ? seaLetter() + shelfOf(G, 'My shells this year', g => shellImg(shellOf(g))) : shelfOf(G, 'What I’m climbing towards', g => thing(g.scene));
 
-// ---------- Seva: a quiet record, with no amounts and no totals to chase ----------
+// ---------- Seva, or helping others: a quiet record, with no amounts and no totals to chase ----------
 const SEVA = { Tan: 'With my hands and time', Man: 'With my mind and heart', Dhan: 'With what I have' };
-LAB.seva = 'Seva';
-V.seva = () => { const L = all('seva').sort((a, b) => a.d < b.d ? 1 : -1); return `${title('Tan, man, dhan seva', 'Offered quietly. Nobody else needs to count it.')}<section class="st s pane"><form class="sevaf" data-f="seva"><input id="sv" name="t" required autocomplete="off" aria-label="What did you offer?" placeholder="What did you offer?"><select id="svk" name="k" aria-label="Kind of seva">${Object.keys(SEVA).map(k => `<option>${k}</option>`).join('')}</select><button class="b p">Add</button></form></section><div class="three">${Object.entries(SEVA).map(([k, s]) => `<section class="st s pane"><h2>${k}</h2><p class="small soft">${s}</p><div>${L.filter(x => x.k === k).map(x => `<div class="ln"><span>${E(x.t)}<br><span class="small soft">${fmt(x.d, { day: 'numeric', month: 'long' })}</span></span>${ib('x', 'Remove ' + x.t, `data-a="del" data-i="${x.id}"`)}</div>`).join('') || '<p class="soft" style="padding:12px 0">Open, whenever it comes.</p>'}</div></section>`).join('')}</div>`; };
+const HELP = { Tan: 'Time', Man: 'Care', Dhan: 'Giving' }, helpName = k => ours() ? k : HELP[k]; // saved the same way for everyone
+V.seva = () => { const L = all('seva').sort((a, b) => a.d < b.d ? 1 : -1), ask = ours() ? 'What did you offer?' : 'What did you do for someone?'; return `${ours() ? title('Tan, man, dhan seva', 'Offered quietly. Nobody else needs to count it.') : title('Helping others', 'Done quietly. Nobody else needs to count it.')}<section class="st s pane"><form class="sevaf" data-f="seva"><input id="sv" name="t" required autocomplete="off" aria-label="${ask}" placeholder="${ask}"><select id="svk" name="k" aria-label="${ours() ? 'Kind of seva' : 'Kind of help'}">${Object.keys(SEVA).map(k => `<option value="${k}">${helpName(k)}</option>`).join('')}</select><button class="b p">Add</button></form></section><div class="three">${Object.entries(SEVA).map(([k, s]) => `<section class="st s pane"><h2>${helpName(k)}</h2><p class="small soft">${s}</p><div>${L.filter(x => x.k === k).map(x => `<div class="ln"><span>${E(x.t)}<br><span class="small soft">${fmt(x.d, { day: 'numeric', month: 'long' })}</span></span>${ib('x', 'Remove ' + x.t, `data-a="del" data-i="${x.id}"`)}</div>`).join('') || '<p class="soft" style="padding:12px 0">Open, whenever it comes.</p>'}</div></section>`).join('')}</div>`; };
 F.seva = x => { if (x.t) put('seva_' + uid(), { kind: 'seva', d: clampY(today()), t: x.t, k: x.k }); };
+
+// ---------- Hobby: a few words each time, kept under the hobby's own name ----------
+LAB.hobby = 'Hobby';
+V.hobby = () => {
+  const by = {}; all('hobby').sort((a, b) => a.d < b.d ? 1 : -1).forEach(x => (by[x.n.toLowerCase()] ??= []).push(x));
+  return `${title('Hobby or skill', 'Something you do because you like it. Small sessions count.')}<section class="st s pane"><form class="sevaf" data-f="hobby"><input id="hbn" name="n" required autocomplete="off" list="hbl" aria-label="Hobby or skill" placeholder="Hobby or skill, such as guitar"><datalist id="hbl">${Object.values(by).map(L => `<option value="${E(L[0].n)}">`).join('')}</datalist><input id="hbt" name="t" required autocomplete="off" aria-label="What did you do?" placeholder="What did you do?"><button class="b p">Add</button></form></section>${Object.keys(by).length ? `<div class="three">${Object.values(by).map(L => `<section class="st s pane"><h2>${E(L[0].n)}</h2><p class="small soft">${L.length === 1 ? 'One session' : `${L.length} sessions`}</p><div>${L.map(x => `<div class="ln"><span>${E(x.t)}<br><span class="small soft">${fmt(x.d, { day: 'numeric', month: 'long' })}</span></span>${ib('x', 'Remove ' + x.t, `data-a="del" data-i="${x.id}"`)}</div>`).join('')}</div></section>`).join('')}</div>` : '<section class="empty"><h3>What do you enjoy?</h3><p class="soft">Music, cooking, a sport, a language. Anything you’d like to do more of.</p></section>'}`;
+};
+F.hobby = x => { if (x.n && x.t) put('hobby_' + uid(), { kind: 'hobby', d: clampY(today()), n: x.n, t: x.t }); };
 
 // ---------- sheets ----------
 SM.push('letter', 'lines');
@@ -126,11 +134,11 @@ const AREAS_S = AREAS_M.map(a => a.id === 'learning' ? {
   id: 'spirit', n: 'Spirit', why: 'Time in practice, time in service and a calmer return after hard moments are things you can notice.',
   band: ['Practice is squeezed out. Start with ten quiet minutes.', 'It’s alive, but busy weeks still push it aside.', 'It holds you, even on hard days. Protect it.'],
   q: [['On how many days in a typical week do you meditate?', ['0 to 1 day', '2 to 3 days', '4 to 5 days', '6 to 7 days']], ['How often did you offer seva in the last month?', ['Not yet', 'Once', 'Most weeks', 'Every week']], ['After something upsetting, how soon do you find calm again?', ['Days later', 'The next day', 'The same day', 'Within an hour']]] } : a.id === 'work' ? { ...a, q: [a.q[0], ['How often do you speak up when something at work matters to you?', ['Rarely', 'Sometimes', 'Often', 'Almost always']], a.q[2]] } : a);
-const SHELF_M = ['money', 'trading', 'learning', 'wardrobe'], SHELF_S = ['money', 'seva', 'learning', 'wardrobe'];
+const SEVA_Q = AREAS_S.find(a => a.id === 'spirit').q[1], SEVA_ASK = SEVA_Q[0];
 let worn = null;
 function wearSkin() {
-  const s = sea(); if (worn === s) return; worn = s; document.documentElement.dataset.skin = s ? 'sea' : 'peak'; if (S.profile) { skin0 = s ? 'sea' : ''; try { localStorage.setItem('skin', skin0); } catch { } }
-  AREAS.splice(0, 8, ...(s ? AREAS_S : AREAS_M)); MOOD.splice(0, 5, ...(s ? MOOD_S : MOOD_M)); TABS.at(-1)[2] = s ? SHELF_S : SHELF_M; P.today = s ? P.wave : TODAY_ICON; if (s ? view === 'trading' : view === 'seva') view = 'money'; if (!AREAS.some(a => a.id === area)) area = 'health';
+  const s = sea(), who = `${s} ${ours()}`; if (worn === who) return; worn = who; LAB.seva = ours() ? 'Seva' : 'Helping'; SEVA_Q[0] = ours() ? SEVA_ASK : 'How often did you help someone in the last month?'; document.documentElement.dataset.skin = s ? 'sea' : 'peak'; if (S.profile) { skin0 = s ? 'sea' : ''; try { localStorage.setItem('skin', skin0); } catch { } }
+  AREAS.splice(0, 8, ...(s ? AREAS_S : AREAS_M)); MOOD.splice(0, 5, ...(s ? MOOD_S : MOOD_M)); TABS.at(-1)[2] = ['money', s ? 'seva' : ours() ? 'trading' : 'hobby', 'learning', 'wardrobe']; P.today = s ? P.wave : TODAY_ICON; if (!AREAS.some(a => a.id === area)) area = 'health';
   document.querySelector('meta[name=theme-color]').content = s ? '#fbf4f2' : '#dfe7ef';
 }
 const TODAY_ICON = P.today, dress1 = dress;
