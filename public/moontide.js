@@ -70,7 +70,7 @@ function walk(p, live) {
 // ---------- Vision ----------
 const seaLetter = () => `<section class="st s letter pane"><h2>A letter to myself</h2><p class="soft">Not goals, and never scored. This is who you already are, for the days you forget.</p>${prof().letter ? `<p class="lt">${E(prof().letter)}</p>` : ''}<button class="b" style="justify-self:start" data-a="dlg" data-k="letter">${ic('pen')}${prof().letter ? 'Edit my letter' : 'Write my letter'}</button></section>`;
 const shelfOf = (G, t, img) => `<section class="st pane"><div class="row sp"><h2>${t}</h2><a class="b q" href="#seasons">See them by season</a></div><div class="shelf">${G.map(g => `<button data-a="dlg" data-k="goal" data-g="${g.id}"><span class="pl">${img(g)}${gp(g) >= 100 ? bead('got') : ''}</span><b>${E(g.short || g.title)}</b>${bar(gp(g))}</button>`).join('')}</div></section>`;
-const ways = G => sea() ? seaLetter() + shelfOf(G, 'My shells this year', g => shellImg(shellOf(g))) : shelfOf(G, 'What I’m climbing towards', g => thing(g.scene));
+const ways = G => sea() ? seaLetter() + (G.length ? shelfOf(G, 'My shells this year', g => shellImg(shellOf(g))) : '') : shelfOf(G, 'What I’m climbing towards', g => thing(g.scene));
 
 // ---------- Seva, or helping others: a quiet record, with no amounts and no totals to chase ----------
 const SEVA = { Tan: 'With my hands and time', Man: 'With my mind and heart', Dhan: 'With what I have' };
