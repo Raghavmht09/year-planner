@@ -122,10 +122,10 @@ function front() {
 
 // ---------- the parts of the planner that differ ----------
 const AREAS_M = [...AREAS], MOOD_M = MOOD.map(m => [...m]), MOOD_S = [['Heavy', '#8d87a8'], ['Low', '#b5b6cf'], ['Okay', '#c5dedb'], ['Good', '#f6cfc8'], ['Bright', '#e8949c']];
-const AREAS_S = AREAS_M.map(a => a.id === 'health' ? { ...a, q: [['On how many days in a typical week do you move for 30 minutes or more?', a.q[0][1]], ...a.q.slice(1)] } : a.id === 'learning' ? {
+const AREAS_S = AREAS_M.map(a => a.id === 'learning' ? {
   id: 'spirit', n: 'Spirit', why: 'Time in practice, time in service and a calmer return after hard moments are things you can notice.',
   band: ['Practice is squeezed out. Start with ten quiet minutes.', 'It’s alive, but busy weeks still push it aside.', 'It holds you, even on hard days. Protect it.'],
-  q: [['On how many days in a typical week do you meditate?', ['0 to 1 day', '2 to 3 days', '4 to 5 days', '6 to 7 days']], ['How often did you offer seva in the last month?', ['Not yet', 'Once', 'Most weeks', 'Every week']], ['After something upsetting, how soon do you find calm again?', ['Days later', 'The next day', 'The same day', 'Within an hour']]] } : a.id === 'work' ? { ...a, q: [a.q[0], ['How often do you say what you really think in important meetings?', ['Rarely', 'Sometimes', 'Often', 'Almost always']], a.q[2]] } : a);
+  q: [['On how many days in a typical week do you meditate?', ['0 to 1 day', '2 to 3 days', '4 to 5 days', '6 to 7 days']], ['How often did you offer seva in the last month?', ['Not yet', 'Once', 'Most weeks', 'Every week']], ['After something upsetting, how soon do you find calm again?', ['Days later', 'The next day', 'The same day', 'Within an hour']]] } : a.id === 'work' ? { ...a, q: [a.q[0], ['How often do you speak up when something at work matters to you?', ['Rarely', 'Sometimes', 'Often', 'Almost always']], a.q[2]] } : a);
 const SHELF_M = ['money', 'trading', 'learning', 'wardrobe'], SHELF_S = ['money', 'seva', 'learning', 'wardrobe'];
 let worn = null;
 function wearSkin() {
