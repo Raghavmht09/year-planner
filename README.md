@@ -58,7 +58,11 @@ Never add a key that starts with `sk_` or `sb_secret_`.
 ## Two looks
 Each person picks their own look, **Mountain** or **Sea**, on the first screen or under their initial at the top right. It is saved with their planner, so it follows them to every device.
 
-- The sea look lives in `public/moontide.js`, `public/moontide.css`, `public/sea.js` and `public/sea/`.
+- `public/moontide.js` and `public/moontide.css` hold the screens and layout both looks share, plus the sea's colours.
+- The sea's picture is `public/sea.js` with `public/sea/`. The mountain's picture is `public/peak.js` with `public/peak/`, and its colours are in `public/peak.css`.
+- Day and night follow the clock in both looks: night from 6:30 pm to 5:30 am. The button at the top right changes it until the next dawn or dusk.
+- Sound is `public/sound.js`. The browser makes every sound itself, so there are no audio files. It also holds `Swell`, the clock that the waves in `public/sea.js` follow, so load it first.
+- Script order in `index.html`: wheel, data, app, loop, sound, sea, peak, moontide, motion, account.
 - The screens are shared. Words that differ use `tx('mountain words', 'sea words')`.
 - `public/motion.js` holds all movement for both looks. Keep it after `moontide.js` and before `account.js`.
 - Borrowed work and its licences are in `THIRD_PARTY.md`.

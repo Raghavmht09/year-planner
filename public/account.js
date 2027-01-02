@@ -26,6 +26,7 @@ Object.assign(D, {
     const p = cloud.partner(), n = Object.keys(S).filter(id => cloud.isShared(id) && !isTheirs(id)).length, line = (t, s, b) => `<div class="acts"><span><b>${t}</b><br><span class="small soft">${s}</span></span>${b}</div>`;
     return `<div class="acts who"><i>${E(ini(cloud.name))}</i><span><h2>${E(cloud.name)}</h2><span class="small soft">${E(cloud.email)}</span></span>${ib('out', 'Sign out', 'data-a="signout"')}${ib('x', 'Close', 'data-a="close" autofocus')}</div>
     <section class="st s"><b>My look</b>${skinPick()}</section>
+    <section class="st s"><b>Sound</b><div class="seg snds" role="group" aria-label="Choose a sound">${Sound.chips()}</div></section>
     <section>${p ? line(`Linked with ${E(p.name)}`, `${n ? `You share ${n} ${n === 1 ? 'goal' : 'goals'}.` : 'Nothing is shared yet. Open a goal and choose Share.'} Days, mood, habits, wins and trading are never shared.`, sure ? '' : ib('unlink', `Unlink ${E(p.name)}`, 'data-a="unlink"')) + (sure ? '<button class="b" data-a="unlink">Tap again to stop sharing everything</button>' : '')
       : link ? `<div class="acts"><label>Send this link, it works once within 7 days<input id="ilink" readonly value="${E(link)}"></label>${ib('copy', 'Copy link', 'data-a="copylink"')}</div>`
       : line('Invite your partner', 'They get their own planner and see only the goals you choose.', ib('share', 'Create an invite link', 'data-a="invite"'))}

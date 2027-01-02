@@ -13,3 +13,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## Transitions.dev
 The timings, easing, sheet drag, page change, text swap and number change in `public/motion.js` follow https://transitions.dev (Copyright (c) 2026 Jakub Antalik / Transitions.dev). Free to use and change inside your own product. The library itself may not be republished.
+
+## The mountain photograph
+`public/peak/peak.webp` is made from a photograph of Kanchenjunga at sunrise by **Aritra Roy**, free to use under the Unsplash License (https://unsplash.com/license): https://unsplash.com/photos/a-view-of-a-mountain-range-from-an-airplane-yMkdaZR4QaI. It has been resized, cleaned and re-lit. `light.webp`, `dawn.webp` and the backdrops of the goal pictures come from the same photograph. The photograph may not be sold or offered on its own as a stock picture.
+
+The objects in `public/peak/`, the pines, the map lines and the shader in `public/peak.js` were made for this planner.

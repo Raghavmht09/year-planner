@@ -10,10 +10,10 @@ const GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4"
 // The signed-out page: the mountain or the beach (front, in moontide.js) with the sign-in panel over it
 function landing(join, problem, go) {
   document.body.classList.add('out'); const F0 = front();
-  view.innerHTML = `<section class="land front ${F0.cls}">${F0.art}<div class="tx"><b class="logo">My 2027</b><h1>${join ? 'You’ve been invited' : 'Your year, one good day at a time'}</h1><p>${join ? 'Two planners, side by side. You each choose what to share.' : 'Goals, habits and small steps, all in one calm place.'}</p></div>
-    <div class="panel"><div class="st"><h2>${join ? 'Join the planner' : 'Welcome'}</h2><p class="soft">${join ? 'Sign in to open the shared planner.' : 'Sign in to open your planner.'}</p><p id="problem" role="alert"></p><button class="b google" id="signin">${GOOGLE}<span>Continue with Google</span></button><p class="small soft">New here? This sets up your planner too. It stays private unless you share a goal.</p></div></div></section>`;
+  view.innerHTML = `<section class="front ${F0.cls}">${F0.art}<div class="tx"><b class="logo">My 2027</b><h1>${join ? 'You’ve been invited' : 'Your year, one good day at a time'}</h1><p>${join ? 'Two planners, side by side. You each choose what to share.' : 'Goals, habits and small steps, all in one calm place.'}</p></div>
+    <div class="panel"><div class="st"><h2>${join ? 'Join the planner' : 'Welcome'}</h2><p class="soft">${join ? 'Sign in to open the shared planner.' : 'Sign in to open your planner.'}</p><p id="problem" role="alert"></p><button class="b google" id="signin">${GOOGLE}<span>Continue with Google</span></button><p class="small soft">New here? This sets up your planner too. It stays private unless you share a goal.</p><div class="views" role="group" aria-label="Choose a view">${[['', 'Mountain'], ['sea', 'Sea']].map(([k, n]) => `<button data-view="${k}" aria-pressed="${sea() === !!k}"><i class="${k || 'hill'}"></i>${n}</button>`).join('')}</div></div></div></section>`;
   const say = t => { document.getElementById('problem').textContent = t; }, b = document.getElementById('signin'); say(problem); F0.go();
-  matchMedia('(max-width:699px)').onchange = () => sea() || landing(join, problem, go); // the mountain has its own crop for narrow screens
+  view.querySelectorAll('[data-view]').forEach(x => x.onclick = () => { if (sea() === !!x.dataset.view) return; wearLook(x.dataset.view); landing(join, '', go); view.querySelector(`[data-view="${x.dataset.view}"]`).focus(); });
   b.onclick = async () => { b.disabled = true; say(''); try { await go(); } catch (e) { console.error(e); b.disabled = false; say('Google didn’t open. Check your connection and try again.'); } };
 }
 
