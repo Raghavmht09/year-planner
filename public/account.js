@@ -6,7 +6,7 @@ const START = { profile: { kind: 'profile', motto: '', want: {}, later: [] }, pe
 let waking = false;
 function welcome() {
   document.body.classList.add('out'); if ($('dlg').open) $('dlg').close(); dress();
-  $('view').innerHTML = `<section class="gate"><div class="gatebox"><h1>Welcome, ${E(cloud.name)}</h1><p class="say">${waking ? 'Setting things up…' : 'Choose a look, then start fresh or bring in a backup.'}</p>${waking ? '' : `${skinPick()}<button class="b p" data-a="fresh">Start my planner</button><label class="b">Bring in a backup<input type="file" accept="application/json,.json" id="restore"></label>`}</div></section>`;
+  $('view').innerHTML = `<section class="gate"><div class="gatebox"><h1>Welcome, ${E(cloud.name)}</h1><p class="say">${waking ? 'Setting things up…' : 'Choose a look to begin. Setting up takes about a minute.'}</p>${waking ? '' : `${skinPick()}<button class="b p" data-a="fresh">Start my planner</button><label class="b q">I have a backup to bring in<input type="file" accept="application/json,.json" id="restore"></label>`}</div></section>`;
 }
 const ok1 = (id, o) => /^[\w~-]{1,120}$/.test(id) && !isTheirs(id) && o && typeof o === 'object' && !Array.isArray(o) && /^(day|month|week|wheel|goal|habits|profile|people|inbox|seen|wins|rem|money|seva|hobby|review|learn|book|wear|look)$/.test(o.kind);
 async function restore(file) {
@@ -35,12 +35,12 @@ Object.assign(D, {
 });
 const tryit = async (fn, bad) => { try { await fn(); } catch (e) { console.error(e); toast(bad || e.message); } render(); };
 Object.assign(A, {
-  fresh: () => { waking = true; Object.entries(START).forEach(([k, v]) => put(k, k === 'profile' ? { ...clone(v), theme: skin0 } : clone(v), true)); waking = false; document.body.classList.remove('out'); greet(); render(); },
+  fresh: () => { waking = true; Object.entries(START).forEach(([k, v]) => put(k, k === 'profile' ? { ...clone(v), theme: skin0, setup: 1 } : clone(v), true)); waking = false; document.body.classList.remove('out'); greet(); render(); },
   invite: () => tryit(async () => { link = await cloud.invite(); }, 'The link wasn’t created. Try again.'), copylink: async () => { try { await navigator.clipboard.writeText(link); toast('Link copied'); } catch { $('ilink').select(); } },
   unlink: () => { if (!sure) { sure = true; return render(); } sure = false; tryit(() => cloud.unlink(), 'That didn’t work. Try again.'); }, join: () => { dlg = null; tryit(async () => toast(`You’re linked with ${await cloud.accept()}`)); }, nojoin: () => { cloud.skipJoin(); dlg = null; render(); },
   share: d => tryit(async () => { await cloud.share(d.i, !!d.n); toast(d.n ? `Shared with ${cloud.partner()?.name}` : 'No longer shared'); }, 'That wasn’t changed. Try again.'), signout: () => cloud.signOut()
 });
-function greet() { $('acct').innerHTML = `<i>${E(ini(cloud.name))}</i>`; if (cloud.join() && !cloud.partner() && S.profile) dlg = { k: 'join' }; }
+function greet() { $('acct').innerHTML = `<i>${E(ini(cloud.name))}</i>`; wantSetup(); if (!su && cloud.join() && !cloud.partner() && S.profile) dlg = { k: 'join' }; }
 document.addEventListener('change', e => { if (e.target.id === 'restore' && e.target.files[0]) restore(e.target.files[0]); });
 window.cloudGate.then(() => { const t = setInterval(() => { if (!ready) return; clearInterval(t); greet(); render(); }, 60); });
 start();

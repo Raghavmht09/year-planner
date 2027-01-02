@@ -142,6 +142,7 @@ let key = '';
 function render() {
   if (!ready) return;
   if (!S.profile && !Object.keys(S).some(k => !isTheirs(k))) return welcome();
+  if (su) return setup();
   dress(); let T = TABS.find(t => t[2].includes(view)); if (!T) { T = TABS.at(-1); view = T[2][0]; } last[T[0]] = view; // a page this look or person doesn’t have
   keep(() => {
     $('tabs').innerHTML = TABS.map(t => `<a class="tab" href="#${last[t[0]] || t[2][0]}" ${t === T ? 'aria-current="page"' : ''}>${ic(t[0])}${t[1]}</a>`).join('');

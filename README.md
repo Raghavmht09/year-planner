@@ -62,10 +62,11 @@ Each person picks their own look, **Mountain** or **Sea**, on the first screen o
 - The sea's picture is `public/sea.js` with `public/sea/`. The mountain's picture is `public/peak.js` with `public/peak/`, and its colours are in `public/peak.css`.
 - Day and night follow the clock in both looks: night from 6:30 pm to 5:30 am. The button at the top right changes it until the next dawn or dusk.
 - Sound is `public/sound.js`. The browser makes every sound itself, so there are no audio files. It also holds `Swell`, the clock that the waves in `public/sea.js` follow, so load it first.
-- Script order in `index.html`: wheel, data, app, loop, sound, sea, peak, moontide, motion, account.
+- Script order in `index.html`: wheel, data, app, loop, sound, sea, peak, moontide, motion, setup, account.
+- `public/setup.js` is the first-time setup. It shows once, and saves only when its steps are done.
 - Two accounts see Trading and Seva on the Shelf; everyone else sees Hobby and Helping. `ours` in `src/cloud.js` decides which.
 - The screens are shared. Words that differ use `tx('mountain words', 'sea words')`.
-- `public/motion.js` holds all movement for both looks. Keep it after `moontide.js` and before `account.js`.
+- `public/motion.js` holds all movement for both looks. Keep it after `moontide.js` and before `setup.js`.
 - Borrowed work and its licences are in `THIRD_PARTY.md`.
 - No database change is needed for it.
 - The sign-in page shows the look last used on that device, and Mountain on a new one.
