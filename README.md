@@ -60,6 +60,8 @@ Each person picks their own look, **Mountain** or **Sea**, on the first screen o
 
 - The sea look lives in `public/moontide.js`, `public/moontide.css`, `public/sea.js` and `public/sea/`.
 - The screens are shared. Words that differ use `tx('mountain words', 'sea words')`.
+- `public/motion.js` holds all movement for both looks. Keep it after `moontide.js` and before `account.js`.
+- Borrowed work and its licences are in `THIRD_PARTY.md`.
 - No database change is needed for it.
 - The sign-in page shows the look last used on that device, and Mountain on a new one.
 - Only the main habits, three at most, move the climb or the tide. On a low day, any one of them fills it.

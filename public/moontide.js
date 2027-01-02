@@ -89,7 +89,7 @@ function air() {
   let a = $('air'), e = $('foot'); if (!sea()) { a?.remove(); e?.remove(); airView = ''; return; }
   if (!a) { a = document.createElement('div'); a.id = 'air'; a.setAttribute('aria-hidden', 'true'); a.innerHTML = '<i class="lt"></i><i class="lt two"></i><i class="palm"></i>'; document.body.prepend(a); e = document.createElement('div'); e.id = 'foot'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = '<i></i>'; $('view').after(e); }
   const t = TABS.find(x => x[2].includes(view))?.[0] || 'today'; document.documentElement.dataset.place = t;
-  if (airView && airView !== view) { const v = $('view'); v.classList.remove('arrive'); void v.offsetWidth; v.classList.add('arrive'); } airView = view;
+  if (airView && airView !== view) $('view').classList.add('arrive'); airView = view;
 }
 function ripple(x, y) { if (calm()) return; const b = document.createElement('div'); b.className = 'ripl'; b.style.cssText = `left:${x}px;top:${y}px`; b.innerHTML = '<i></i><i></i><i></i>'; (document.querySelector('dialog[open]') || document.body).append(b); setTimeout(() => b.remove(), 2200); }
 
@@ -118,5 +118,6 @@ function wearSkin() {
   document.querySelector('meta[name=theme-color]').content = s ? '#fbf4f2' : '#dfe7f4';
 }
 const TODAY_ICON = P.today, dress1 = dress, walk1 = walk, spark1 = spark;
-dress = () => { wearSkin(); dress1(); air(); }; walk = (to, from, live) => sea() ? tide(to, live) : walk1(to, from, live); spark = (x, y) => sea() ? ripple(x, y) : spark1(x, y);
+dress = () => { wearSkin(); dress1(); air(); }; walk = (to, from, live) => sea() ? tide(to, live) : walk1(to, from, live); spark = (x, y) => { if (!sea()) return spark1(x, y); if (shore && $('shore') && inSight($('shore'))) shore.drop(x); else ripple(x, y); };
+const inSight = e => { const r = e.getBoundingClientRect(); return r.bottom > 90 && r.top < innerHeight - 60; };
 let light0 = ''; setInterval(() => { if (!sea() || !ready) return; const l = seaLook(); if (light0 && l !== light0 && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) render(); light0 = l; }, 30000);
